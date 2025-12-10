@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>라온프라이빗타운 골프 관리자</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 font-sans text-[#202124]">
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-30">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-lock text-gray-600"></i>
+                <h1 class="text-xl font-bold text-gray-800 hidden md:block">관리자 페이지 <span class="text-sm font-normal text-gray-500 ml-2">| 라온프라이빗타운 골프접수</span></h1>
+                <h1 class="text-xl font-bold text-gray-800 md:hidden">관리자 페이지</h1>
+            </div>
+            <div class="flex gap-3">
+                <a href="index.html" class="text-sm text-gray-600 hover:text-blue-600 underline">메인으로 돌아가기</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full">
+            
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-gray-200 mb-6">
+                <button onclick="switchTab('queue')" id="btn-tab-queue" class="py-3 px-6 text-sm font-medium border-b-2 border-blue-600 text-blue-600 hover:text-blue-800 transition">
+                    고유번호등록관리
+                </button>
+                <button onclick="switchTab('sameday')" id="btn-tab-sameday" class="py-3 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition">
+                    당일등록
+                </button>
+                <button onclick="switchTab('members')" id="btn-tab-members" class="py-3 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition">
+                    회원정보관리
+                </button>
+            </div>
+
+            <!-- TAB 1: General Queue (Existing Content) -->
+            <div id="view-queue">
+                <div class="flex flex-col gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">고유번호등록관리</h2>
+                    <p class="text-gray-500 text-sm mt-1">접수된 내역을 조회, 수정, 삭제하거나 엑셀로 다운로드할 수 있습니다.</p>
+                </div>
+
+                <!-- Actions (Top Right) -->
+                <div class="flex gap-2 justify-end mb-2">
+                    <button onclick="loadData()" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-2 px-4 rounded shadow-sm transition text-sm">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> 새로고침
+                    </button>
+                    <button onclick="openEditModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> 신규 접수
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                        <i class="fa-solid fa-file-csv mr-2"></i> CSV 다운로드
+                    </button>
+                    <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                        <i class="fa-solid fa-file-excel mr-2"></i> 엑셀 다운로드
+                    </button>
+                    <button onclick="openImageModal()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                        <i class="fa-solid fa-image mr-2"></i> 명단 이미지 발행
+                    </button>
+                    <!-- Hidden File Input -->
+                    <input type="file" id="excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Toolbar (Filters) -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row gap-4 items-center">
+                    
+                    <!-- Filters -->
+                    <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto flex-1">
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-bold text-gray-700 whitespace-nowrap">날짜 선택</label>
+                            <input type="date" id="filter-date" onchange="applyFilter()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <button onclick="resetDate()" class="text-xs text-gray-500 underline hover:text-blue-600">오늘</button>
+                            <button onclick="clearDate()" class="text-xs text-gray-500 underline hover:text-blue-600">전체</button>
+                        </div>
+                        <div class="w-px h-8 bg-gray-200 hidden md:block"></div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-bold text-gray-700 whitespace-nowrap">상태 필터</label>
+                            <select id="filter-status" onchange="applyFilter()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none min-w-[120px]">
+                                <option value="all">전체 보기</option>
+                                <option value="active_only">접수완료</option>
+                                <option value="updated">변경</option>
+                                <option value="cancelled">취소</option>
+                            </select>
+                        </div>
+                        <div class="w-px h-8 bg-gray-200 hidden md:block"></div>
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <div class="relative w-full md:w-64">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                                </div>
+                                <input type="text" id="search-input" oninput="applyFilter()" placeholder="이름, 동호수, 번호 검색" class="pl-10 w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions was here -->
+                </div>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="text-gray-500 text-xs font-bold uppercase">총 접수 (필터)</div>
+                    <div class="text-2xl font-black text-gray-800 mt-1" id="stat-total">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="text-blue-500 text-xs font-bold uppercase">정상 접수</div>
+                    <div class="text-2xl font-black text-blue-600 mt-1" id="stat-active">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="text-purple-500 text-xs font-bold uppercase">변경됨</div>
+                    <div class="text-2xl font-black text-purple-600 mt-1" id="stat-updated">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                    <div class="text-red-500 text-xs font-bold uppercase">취소됨</div>
+                    <div class="text-2xl font-black text-red-600 mt-1" id="stat-cancelled">-</div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-16">번호</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-24">상태</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">신청자 정보</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">동반자 정보</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">연락처</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">접수일시</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider w-24">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="7" class="px-6 py-10 text-center text-gray-500">
+                                    <i class="fa-solid fa-spinner fa-spin mr-2"></i>데이터를 불러오는 중입니다...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> <!-- Close view-queue -->
+
+            <!-- TAB 2: Same-Day Registration (New Content) -->
+            <div id="view-sameday" class="hidden">
+                <div class="flex flex-col gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">당일등록 관리</h2>
+                        <p class="text-gray-500 text-sm mt-1">장기 미내장 회원 등을 위한 당일 배정 신청을 관리합니다.</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-2 justify-end mb-2">
+                        <button onclick="loadSamedayData()" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-2 px-4 rounded shadow-sm transition text-sm">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> 새로고침
+                        </button>
+                        <button onclick="openSamedayModal()" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-calendar-check mr-2"></i> 당일등록
+                        </button>
+                        <button onclick="openSamedayExcelModal()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-file-excel mr-2"></i> 엑셀 다운로드
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row gap-4 items-center">
+                         <div class="flex items-center gap-2">
+                            <label class="text-sm font-bold text-gray-700 whitespace-nowrap">희망 날짜</label>
+                            <input type="date" id="sameday-filter-date" onchange="loadSamedayData()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                            <button onclick="document.getElementById('sameday-filter-date').value = new Date().toISOString().split('T')[0]; loadSamedayData();" class="text-xs text-gray-500 underline hover:text-pink-600">오늘</button>
+                            <button onclick="document.getElementById('sameday-filter-date').value = ''; loadSamedayData();" class="text-xs text-gray-500 underline hover:text-pink-600">전체</button>
+                        </div>
+                        <div class="w-px h-8 bg-gray-200 hidden md:block"></div>
+                        <div class="flex-1 w-full">
+                             <div class="relative w-full md:w-64">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                                </div>
+                                <input type="text" id="sameday-search" oninput="renderSamedayTable()" placeholder="이름, 동호수 검색" class="pl-10 w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-gray-500 text-xs font-bold uppercase">총 신청 건수</div>
+                        <div class="text-2xl font-black text-gray-800 mt-1" id="stat-sameday-total">-</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-pink-500 text-xs font-bold uppercase">금일 희망 건수</div>
+                        <div class="text-2xl font-black text-pink-600 mt-1" id="stat-sameday-today">-</div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-pink-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">희망 날짜</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">희망 시간</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">동호수</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">회원 성명</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">연락처</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-pink-800 uppercase tracking-wider">등록일시</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-pink-800 uppercase tracking-wider">관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sameday-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- JS Render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Member Management (New Content) -->
+            <div id="view-members" class="hidden">
+                <div class="flex flex-col gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">회원 정보 관리</h2>
+                        <p class="text-gray-500 text-sm mt-1">회원 명단(이름, 동호수)을 등록하면 접수 시 자동완성 기능을 사용할 수 있습니다.</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-2 justify-end mb-2">
+                        <button onclick="loadMemberData()" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-2 px-4 rounded shadow-sm transition text-sm">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> 새로고침
+                        </button>
+                        <button onclick="openMemberModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-plus mr-2"></i> 신규 회원 등록
+                        </button>
+                        <button onclick="exportMemberCSV()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-file-csv mr-2"></i> CSV 다운로드
+                        </button>
+                        <button onclick="exportMemberExcel()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-file-excel mr-2"></i> 회원 엑셀 다운로드
+                        </button>
+                        <button onclick="importMemberExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow transition flex items-center text-sm">
+                            <i class="fa-solid fa-file-upload mr-2"></i> 회원 엑셀 등록
+                        </button>
+                        <!-- Hidden Member File Input -->
+                        <input type="file" id="member-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleMemberFileSelect(event)">
+                    </div>
+
+                    <!-- Search & Stats -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <div class="relative w-full md:flex-1">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                            </div>
+                            <input type="text" id="member-search" oninput="renderMemberTable()" placeholder="이름 또는 동호수 검색" class="pl-10 w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div class="flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-lg border border-indigo-100 whitespace-nowrap shrink-0">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">총 등록세대 수</span>
+                            <span class="text-xl font-black text-indigo-700" id="stat-member-total">-</span>
+                            <span class="text-xs text-indigo-500">세대</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-indigo-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-indigo-800 uppercase tracking-wider w-16">번호</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-indigo-800 uppercase tracking-wider">동호수</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-indigo-800 uppercase tracking-wider">구성원</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-indigo-800 uppercase tracking-wider">연락처</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-indigo-800 uppercase tracking-wider">관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="member-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- JS Render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeEditModal()"></div>
+            
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <i class="fa-solid fa-pen text-blue-600"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                접수 내역 수정
+                            </h3>
+                            <div class="mt-4 space-y-4">
+                                <input type="hidden" id="edit-id">
+                                
+                                <!-- Applicant -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-500 mb-1">신청자 성명</label>
+                                        <div class="relative">
+                                            <input type="text" id="edit-p1-name" class="w-full border border-gray-300 rounded-md p-2 text-sm" autocomplete="off">
+                                            <ul id="suggestions-p1" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-500 mb-1">동-호수</label>
+                                        <div class="relative">
+                                            <input type="text" id="edit-dong-ho" class="w-full border border-gray-300 rounded-md p-2 text-sm" autocomplete="off">
+                                            <ul id="suggestions-queue-dong" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Companions -->
+                                <div class="space-y-2 bg-gray-50 p-3 rounded-md">
+                                    <label class="block text-xs font-bold text-gray-700">동반자 정보 (구분 / 성명 / 상세정보)</label>
+                                    
+                                    <!-- P2 -->
+                                    <div class="grid grid-cols-10 gap-2">
+                                        <div class="col-span-2">
+                                            <select id="edit-p2-type" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                                                <option value="">-</option>
+                                                <option value="지">정회원</option>
+                                                <option value="가">가족</option>
+                                                <option value="비">비회원</option>
+                                                <option value="무">무기명</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-span-4 relative">
+                                            <input type="text" id="edit-p2-name" placeholder="동반자1" class="w-full border border-gray-300 rounded-md p-2 text-sm" autocomplete="off">
+                                            <ul id="suggestions-p2" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                        </div>
+                                        <div class="col-span-4"><input type="text" id="edit-p2-info" placeholder="동호수/정보" class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                                    </div>
+                                    <!-- P3 -->
+                                    <div class="grid grid-cols-10 gap-2">
+                                        <div class="col-span-2">
+                                            <select id="edit-p3-type" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                                                <option value="">-</option>
+                                                <option value="지">정회원</option>
+                                                <option value="가">가족</option>
+                                                <option value="비">비회원</option>
+                                                <option value="무">무기명</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-span-4 relative">
+                                            <input type="text" id="edit-p3-name" placeholder="동반자2" class="w-full border border-gray-300 rounded-md p-2 text-sm" autocomplete="off">
+                                            <ul id="suggestions-p3" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                        </div>
+                                        <div class="col-span-4"><input type="text" id="edit-p3-info" placeholder="동호수/정보" class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                                    </div>
+                                    <!-- P4 -->
+                                    <div class="grid grid-cols-10 gap-2">
+                                        <div class="col-span-2">
+                                            <select id="edit-p4-type" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                                                <option value="">-</option>
+                                                <option value="지">정회원</option>
+                                                <option value="가">가족</option>
+                                                <option value="비">비회원</option>
+                                                <option value="무">무기명</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-span-4 relative">
+                                            <input type="text" id="edit-p4-name" placeholder="동반자3" class="w-full border border-gray-300 rounded-md p-2 text-sm" autocomplete="off">
+                                            <ul id="suggestions-p4" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                        </div>
+                                        <div class="col-span-4"><input type="text" id="edit-p4-info" placeholder="동호수/정보" class="w-full border border-gray-300 rounded-md p-2 text-sm"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Contact & Status -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-500 mb-1">연락처</label>
+                                        <input type="tel" id="edit-contact" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-500 mb-1">상태</label>
+                                        <select id="edit-status" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                                            <option value="active">정상 접수</option>
+                                            <option value="cancelled">취소됨</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="saveEdit()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        저장하기
+                    </button>
+                    <button type="button" onclick="closeEditModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Generation Modal -->
+    <div id="image-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeImageModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">명단 이미지 발행</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">명단 기준 날짜 (제목 표시용)</label>
+                            <input type="date" id="img-date" class="w-full border border-gray-300 rounded-md p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">경기 시작 시간</label>
+                            <input type="time" id="img-start-time" value="07:30" class="w-full border border-gray-300 rounded-md p-2">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">시작 고유번호</label>
+                                <input type="number" id="img-start-no" class="w-full border border-gray-300 rounded-md p-2" placeholder="자동">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">경기 팀 수</label>
+                                <input type="number" id="img-limit" value="100" class="w-full border border-gray-300 rounded-md p-2">
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 mt-1">※ 시작 고유번호 이상인 접수 건부터 순서대로 나열됩니다.</p>
+                            <p class="text-xs text-gray-500">※ 상위 N팀은 접수현황, 나머지는 제외명단으로 생성됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="generateImages()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        이미지 생성 및 다운로드
+                    </button>
+                    <button type="button" onclick="generateExcelList()" class="mt-3 w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        엑셀 파일 다운로드
+                    </button>
+                    <button type="button" onclick="closeImageModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Same-Day Modal -->
+    <div id="sameday-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeSamedayModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="sameday-modal-title">당일등록</h3>
+                    <div class="space-y-4">
+                        <input type="hidden" id="sameday-id">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">희망 날짜</label>
+                            <input type="date" id="sameday-date" class="w-full border border-gray-300 rounded-md p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">희망 시간</label>
+                            <input type="text" id="sameday-time" class="w-full border border-gray-300 rounded-md p-2" placeholder="예: 09:00~10:00">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">동호수</label>
+                                <input type="text" id="sameday-dong" class="w-full border border-gray-300 rounded-md p-2" placeholder="예: 101-101">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">회원 성명 (대표자)</label>
+                                <div class="relative">
+                                    <input type="text" id="sameday-name" class="w-full border border-gray-300 rounded-md p-2" placeholder="예: 홍길동" autocomplete="off">
+                                    <ul id="suggestions-sameday" class="absolute z-50 w-full bg-white border border-gray-300 rounded-md shadow-lg mt-1 max-h-48 overflow-y-auto hidden text-sm"></ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Companions -->
+                        <div class="space-y-2 bg-gray-50 p-3 rounded-md">
+                            <label class="block text-xs font-bold text-gray-700">동반자 정보 (선택)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" id="sameday-p2" class="border border-gray-300 rounded-md p-2 text-sm" placeholder="동반자1">
+                                <input type="text" id="sameday-p3" class="border border-gray-300 rounded-md p-2 text-sm" placeholder="동반자2">
+                                <input type="text" id="sameday-p4" class="border border-gray-300 rounded-md p-2 text-sm" placeholder="동반자3">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">연락처</label>
+                            <input type="tel" id="sameday-contact" class="w-full border border-gray-300 rounded-md p-2" placeholder="010-0000-0000">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="saveSameday()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-pink-600 text-base font-medium text-white hover:bg-pink-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        저장
+                    </button>
+                    <button type="button" onclick="closeSamedayModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Same-Day Excel Modal -->
+    <div id="sameday-excel-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeSamedayExcelModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-bold text-gray-900 mb-4">
+                        <i class="fa-solid fa-file-excel text-green-600 mr-2"></i>당일등록 엑셀 다운로드
+                    </h3>
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-500">다운로드할 기간(희망 날짜 기준)을 설정해주세요.</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">시작일</label>
+                                <input type="date" id="excel-start-date" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">종료일</label>
+                                <input type="date" id="excel-end-date" class="w-full border border-gray-300 rounded-md p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="downloadSamedayExcel()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        다운로드
+                    </button>
+                    <button type="button" onclick="closeSamedayExcelModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Modal -->
+    <div id="member-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeMemberModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="member-modal-title">신규 회원 등록</h3>
+                    <div class="space-y-4">
+                        <input type="hidden" id="member-id">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">동호수</label>
+                                <input type="text" id="member-dong" class="w-full border border-gray-300 rounded-md p-2" placeholder="예: 101-101">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">연락처</label>
+                                <input type="tel" id="member-contact" class="w-full border border-gray-300 rounded-md p-2" placeholder="010-0000-0000">
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 p-3 rounded-md space-y-2">
+                            <label class="block text-xs font-bold text-gray-700">법인 정보 (선택)</label>
+                            <input type="text" id="member-company" class="w-full border border-gray-300 rounded-md p-2 text-sm" placeholder="법인명 입력">
+                        </div>
+
+                        <div class="bg-blue-50 p-3 rounded-md space-y-2">
+                            <label class="block text-xs font-bold text-blue-800">지정 회원 (최대 2명)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="member-name" class="w-full border border-blue-200 rounded-md p-2 text-sm" placeholder="지정회원1 (대표)">
+                                <input type="text" id="member-desig2" class="w-full border border-blue-200 rounded-md p-2 text-sm" placeholder="지정회원2">
+                            </div>
+                        </div>
+
+                        <div class="bg-green-50 p-3 rounded-md space-y-2">
+                            <label class="block text-xs font-bold text-green-800">가족 회원 (최대 3명)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" id="member-fam1" class="w-full border border-green-200 rounded-md p-2 text-sm" placeholder="가족1">
+                                <input type="text" id="member-fam2" class="w-full border border-green-200 rounded-md p-2 text-sm" placeholder="가족2">
+                                <input type="text" id="member-fam3" class="w-full border border-green-200 rounded-md p-2 text-sm" placeholder="가족3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="saveMember()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                        저장
+                    </button>
+                    <button type="button" onclick="closeMemberModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Render Container -->
+    <div id="render-container" style="position:fixed; left:-9999px; top:0; z-index:-1;"></div>
+
+    <script>
+        let allData = [];
+        let filteredData = [];
+        let allMembers = []; // 회원 데이터 저장용
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            // 날짜 필터 기본값: 비움 (전체 보기)
+            document.getElementById('filter-date').value = '';
+            loadData();
+            if(typeof loadMemberData === 'function') loadMemberData(); 
+            if(typeof setupMemberAutocomplete === 'function') setupMemberAutocomplete();
+        });
+
+        // --- Tab Control ---
+        function switchTab(tabName) {
+            const tabs = ['queue', 'sameday', 'members'];
+            
+            tabs.forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`btn-tab-${t}`);
+                if(!view || !btn) return;
+
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.remove('border-transparent', 'text-gray-500', 'hover:border-gray-300');
+                    btn.classList.add('border-blue-600', 'text-blue-600');
+                    
+                    if (t === 'queue') loadData();
+                    if (t === 'sameday') loadSamedayData();
+                    if (t === 'members') loadMemberData();
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('border-blue-600', 'text-blue-600');
+                    btn.classList.add('border-transparent', 'text-gray-500', 'hover:border-gray-300');
+                }
+            });
+        }
+
+        function setTodayAsDefault() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('filter-date').value = today;
+        }
+        
+        function resetDate() {
+            setTodayAsDefault();
+            applyFilter();
+        }
+
+        function clearDate() {
+            document.getElementById('filter-date').value = '';
+            applyFilter();
+        }
+
+        // 데이터 로드
+        async function loadData() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10"><i class="fa-solid fa-spinner fa-spin text-blue-500 text-2xl"></i></td></tr>`;
+
+            try {
+                // 로그 제거 및 limit 값을 1000으로 조정
+                const response = await fetch('tables/raon_queue?limit=1000');
+                const result = await response.json();
+                
+                if (result && Array.isArray(result.data)) {
+                    // 데이터를 가져온 후, 클라이언트 측에서 숫자 기준으로 강제 내림차순 정렬
+                    // (DB에 문자열로 저장된 경우가 있어도 올바르게 정렬됨)
+                    allData = result.data.sort((a, b) => {
+                        const numA = Number(a.queue_number) || 0;
+                        const numB = Number(b.queue_number) || 0;
+                        return numA - numB;
+                    });
+                    
+                    applyFilter(); // 필터 적용 및 렌더링
+                } else if (result && !result.data) {
+                    // 데이터가 없는 경우 (빈 배열 또는 null)
+                    allData = [];
+                    applyFilter();
+                } else {
+                    throw new Error("Data format error");
+                }
+            } catch (error) {
+                console.error(error);
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-red-500">데이터 로드 실패: ${error.message}</td></tr>`;
+            }
+        }
+
+        // 필터링 로직
+        function applyFilter() {
+            const dateValue = document.getElementById('filter-date').value;
+            const statusValue = document.getElementById('filter-status').value;
+            const searchValue = document.getElementById('search-input').value.toLowerCase().trim();
+            const now = Date.now();
+            const oneDay = 24 * 60 * 60 * 1000;
+
+            filteredData = allData.filter(row => {
+                // 1. 날짜 필터
+                let dateMatch = true;
+                if (dateValue) {
+                    const rowDate = new Date(row.created_at);
+                    const kstDate = new Date(rowDate.getTime() + (9 * 60 * 60 * 1000)); 
+                    const rowDateStr = kstDate.toISOString().split('T')[0];
+                    dateMatch = (rowDateStr === dateValue);
+                }
+
+                // 변경 상태 판단 (24시간 이내 변경만 변경으로 인정)
+                // updated_at이 없으면 created_at 기준 (혹은 0)
+                const lastTime = row.updated_at || row.created_at;
+                const isRecentlyUpdated = row.status === 'active' && row.is_updated && (now - lastTime < oneDay);
+
+                // 2. 상태 필터
+                let statusMatch = true;
+                if (statusValue === 'all') {
+                    // 전체 보기: 모든 상태 보여줌
+                    statusMatch = true;
+                } else if (statusValue === 'active_only') {
+                    // 접수완료: active 전체 (변경 여부 무관)
+                    statusMatch = (row.status === 'active');
+                } else if (statusValue === 'updated') {
+                    // 변경: active이면서 변경되었고 AND 24시간 이내
+                    statusMatch = isRecentlyUpdated;
+                } else if (statusValue === 'cancelled') {
+                    statusMatch = (row.status === 'cancelled');
+                }
+
+                // 3. 검색 필터
+                let searchMatch = true;
+                if (searchValue) {
+                    const searchTarget = [
+                        String(row.queue_number),
+                        row.dong_ho,
+                        row.p1_name,
+                        row.p2_name,
+                        row.p3_name,
+                        row.p4_name,
+                        row.contact
+                    ].join(' ').toLowerCase();
+                    
+                    searchMatch = searchTarget.includes(searchValue);
+                }
+
+                return dateMatch && statusMatch && searchMatch;
+            });
+
+            updateStats();
+            renderTable(filteredData);
+        }
+
+        function updateStats() {
+            const now = Date.now();
+            const oneDay = 24 * 60 * 60 * 1000;
+
+            const total = filteredData.length;
+            
+            const active = filteredData.filter(row => {
+                const lastTime = row.updated_at || row.created_at;
+                const isRecentlyUpdated = row.status === 'active' && row.is_updated && (now - lastTime < oneDay);
+                return row.status === 'active' && !isRecentlyUpdated;
+            }).length;
+
+            const updated = filteredData.filter(row => {
+                const lastTime = row.updated_at || row.created_at;
+                const isRecentlyUpdated = row.status === 'active' && row.is_updated && (now - lastTime < oneDay);
+                return isRecentlyUpdated;
+            }).length;
+
+            const cancelled = filteredData.filter(r => r.status === 'cancelled').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-active').textContent = active;
+            document.getElementById('stat-updated').textContent = updated;
+            document.getElementById('stat-cancelled').textContent = cancelled;
+        }
+
+        // 테이블 렌더링
+        function renderTable(data) {
+            const tbody = document.getElementById('table-body');
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-gray-500">조건에 맞는 데이터가 없습니다.</td></tr>`;
+                return;
+            }
+
+            const now = Date.now();
+            const oneDay = 24 * 60 * 60 * 1000;
+
+            // Helper
+            const formatCompanion = (name, info) => {
+                if (!name) return null;
+                
+                if (info && info.startsWith('가')) return `<div class="text-sm"><span class="font-bold text-gray-800">${name}</span> <span class="text-blue-600 font-bold">(가)</span></div>`;
+                if (info && info.startsWith('비')) return `<div class="text-sm"><span class="font-bold text-gray-800">${name}</span> <span class="text-gray-500 font-bold">(비)</span></div>`;
+                if (info && info.startsWith('무')) return `<div class="text-sm"><span class="font-bold text-gray-800">${name}</span> <span class="text-gray-500 font-bold">(무)</span></div>`;
+                
+                // 정회원('지')인 경우 접두어 제거하고 내용만 표시
+                let displayInfo = info || '-';
+                if (info && info.startsWith('지')) {
+                    const match = info.match(/^지\((.*?)\)$/);
+                    displayInfo = match ? match[1] : '';
+                    if (!displayInfo) displayInfo = '-';
+                }
+
+                return `<div class="text-sm leading-tight">
+                    <div class="font-bold text-gray-800">${name}</div>
+                    <div class="text-xs text-gray-400 mt-0.5">${displayInfo}</div>
+                </div>`;
+            };
+
+            const formatDate = (ts) => {
+                const d = new Date(ts);
+                return `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+            };
+
+            tbody.innerHTML = data.map(row => {
+                const companions = [];
+                const c2 = formatCompanion(row.p2_name, row.p2_info); if(c2) companions.push(c2);
+                const c3 = formatCompanion(row.p3_name, row.p3_info); if(c3) companions.push(c3);
+                const c4 = formatCompanion(row.p4_name, row.p4_info); if(c4) companions.push(c4);
+
+                const isCancelled = row.status === 'cancelled';
+                
+                // 변경 판단 로직 (24시간)
+                const lastTime = row.updated_at || row.created_at;
+                const isRecentlyUpdated = row.status === 'active' && row.is_updated && (now - lastTime < oneDay);
+                
+                let statusBadge = '';
+                if (isCancelled) statusBadge = '<span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded-full font-bold">취소됨</span>';
+                else if (isRecentlyUpdated) statusBadge = '<span class="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-full font-bold">변경됨</span>';
+                else statusBadge = '<span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full font-bold">접수완료</span>';
+
+                return `
+                <tr class="hover:bg-gray-50 transition border-b border-gray-100 ${isCancelled ? 'bg-gray-50 opacity-75' : ''}">
+                    <td class="px-4 py-4 whitespace-nowrap font-black text-gray-700 text-center text-lg">
+                        ${row.queue_number}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        ${statusBadge}
+                    </td>
+                    <td class="px-4 py-4">
+                        <div class="font-bold text-gray-900">${row.p1_name}</div>
+                        <div class="text-xs text-gray-500">${row.dong_ho}</div>
+                    </td>
+                    <td class="px-4 py-4">
+                        <div class="flex flex-col gap-1">
+                            ${companions.length > 0 ? companions.join('') : '<span class="text-gray-400 text-xs">-</span>'}
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
+                        ${row.contact}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-xs text-gray-500">
+                        ${formatDate(row.created_at)}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <button onclick="openEditModal('${row.id}')" class="text-blue-600 hover:text-blue-900 hover:bg-blue-50 p-2 rounded transition" title="수정">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteRecord('${row.id}')" class="text-red-600 hover:text-red-900 hover:bg-red-50 p-2 rounded transition" title="삭제">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        // --- Edit Modal Functions ---
+
+        // Helper to parse info string to type & detail
+        function parseInfoToTypeDetail(info) {
+            if (!info) return { type: '', detail: '' };
+            info = String(info).trim();
+            
+            // Helper to check pattern
+            const check = (prefix, typeCode) => {
+                if (info === prefix) return { type: typeCode, detail: '' };
+                const regex = new RegExp(`^${prefix}\\((.*?)\\)$`);
+                const match = info.match(regex);
+                if (match) return { type: typeCode, detail: match[1] };
+                return null;
+            };
+
+            let res;
+            if (res = check('가', '가')) return res;
+            if (res = check('비', '비')) return res;
+            if (res = check('무', '무')) return res;
+            if (res = check('지', '지')) return res;
+
+            // 나머지는 선택안함(유형 없음)으로 간주
+            return { type: '', detail: info };
+        }
+
+        // Helper to combine type & detail to info string
+        function combineTypeDetail(type, detail) {
+            detail = detail ? detail.trim() : '';
+            if (type === '가') return detail ? `가(${detail})` : '가';
+            if (type === '비') return detail ? `비(${detail})` : '비';
+            if (type === '무') return detail ? `무(${detail})` : '무';
+            if (type === '지') return detail ? `지(${detail})` : '지';
+            return detail;
+        }
+
+        function openEditModal(id = null) {
+            const modalTitle = document.getElementById('modal-title');
+            
+            // Helper to set companion fields
+            const setComp = (idx, name, info) => {
+                document.getElementById(`edit-p${idx}-name`).value = name || '';
+                const parsed = parseInfoToTypeDetail(info);
+                document.getElementById(`edit-p${idx}-type`).value = parsed.type;
+                document.getElementById(`edit-p${idx}-info`).value = parsed.detail;
+            };
+
+            if (id) {
+                // [수정 모드]
+                const row = allData.find(r => r.id === id);
+                if (!row) return;
+
+                modalTitle.textContent = "접수 내역 수정";
+                document.getElementById('edit-id').value = row.id;
+                document.getElementById('edit-dong-ho').value = row.dong_ho || '';
+                document.getElementById('edit-p1-name').value = row.p1_name || '';
+                
+                setComp(2, row.p2_name, row.p2_info);
+                setComp(3, row.p3_name, row.p3_info);
+                setComp(4, row.p4_name, row.p4_info);
+                
+                document.getElementById('edit-contact').value = row.contact || '';
+                document.getElementById('edit-status').value = row.status || 'active';
+            } else {
+                // [신규 등록 모드]
+                modalTitle.textContent = "신규 접수 등록";
+                document.getElementById('edit-id').value = ''; // ID 비움
+                document.getElementById('edit-dong-ho').value = '';
+                document.getElementById('edit-p1-name').value = '';
+                
+                setComp(2, '', '');
+                setComp(3, '', '');
+                setComp(4, '', '');
+                
+                document.getElementById('edit-contact').value = '';
+                document.getElementById('edit-status').value = 'active';
+            }
+
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        async function saveEdit() {
+            const id = document.getElementById('edit-id').value;
+            
+            // Helper to get companion info
+            const getCompInfo = (idx) => {
+                const type = document.getElementById(`edit-p${idx}-type`).value;
+                const detail = document.getElementById(`edit-p${idx}-info`).value;
+                return combineTypeDetail(type, detail);
+            };
+
+            const formData = {
+                dong_ho: document.getElementById('edit-dong-ho').value,
+                p1_name: document.getElementById('edit-p1-name').value,
+                
+                p2_name: document.getElementById('edit-p2-name').value,
+                p2_info: getCompInfo(2),
+                
+                p3_name: document.getElementById('edit-p3-name').value,
+                p3_info: getCompInfo(3),
+                
+                p4_name: document.getElementById('edit-p4-name').value,
+                p4_info: getCompInfo(4),
+                
+                contact: document.getElementById('edit-contact').value,
+                status: document.getElementById('edit-status').value,
+            };
+
+            if (!formData.p1_name) {
+                alert('신청자 이름은 필수입니다.');
+                return;
+            }
+
+            try {
+                let response;
+                
+                if (id) {
+                    // [수정: PATCH]
+                    formData.is_updated = true; // 수정됨 표시
+                    response = await fetch(`tables/raon_queue/${id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    // [신규 등록: POST]
+                    // 1. 다음 대기번호 조회 (클라이언트 계산)
+                    const numRes = await fetch('tables/raon_queue?limit=1000&sort=-created_at');
+                    const numJson = await numRes.json();
+                    
+                    let maxNum = 0;
+                    if (numJson.data && Array.isArray(numJson.data)) {
+                        numJson.data.forEach(r => {
+                            const n = parseInt(r.queue_number);
+                            if (!isNaN(n) && n > maxNum) maxNum = n;
+                        });
+                    }
+                    
+                    formData.queue_number = maxNum + 1;
+                    formData.created_at = Date.now();
+                    formData.is_updated = false;
+
+                    response = await fetch('tables/raon_queue', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                }
+
+                if (response.ok) {
+                    const currentScroll = window.scrollY;
+                    alert(id ? '수정되었습니다.' : '신규 접수가 등록되었습니다.');
+                    closeEditModal();
+                    await loadData(); // 데이터 재로드
+                    window.scrollTo(0, currentScroll);
+                } else {
+                    throw new Error('서버 응답 오류');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        // --- Delete Function ---
+
+        async function deleteRecord(id) {
+            if (!confirm('정말로 이 접수 내역을 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`tables/raon_queue/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    const currentScroll = window.scrollY;
+                    // alert('삭제되었습니다.'); // 잦은 alert 방지
+                    await loadData();
+                    window.scrollTo(0, currentScroll);
+                } else {
+                    throw new Error('삭제 실패');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('삭제 중 오류가 발생했습니다.');
+            }
+        }
+
+        // --- Excel Export (Modified Style) ---
+        function exportToExcel() {
+            // 1. Date Filter Check
+            const dateVal = document.getElementById('filter-date').value;
+            const dateStr = dateVal ? dateVal.replace(/-/g,'') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+            
+            // 2. Filter allData by Date (Ignore Status Filter to include Cancelled)
+            let targetList = allData;
+            if (dateVal) {
+                targetList = allData.filter(row => {
+                    const rowDate = new Date(row.created_at);
+                    const kstDate = new Date(rowDate.getTime() + (9 * 60 * 60 * 1000)); 
+                    return kstDate.toISOString().split('T')[0] === dateVal;
+                });
+            }
+            
+            if (targetList.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return;
+            }
+
+            // 3. Split Data
+            const activeList = targetList.filter(r => r.status === 'active'); // Includes updated
+            const cancelledList = targetList.filter(r => r.status === 'cancelled');
+
+            // 4. Duplicate Logic (for Active Only)
+            const nameCounts = {};
+            const countName = (n) => {
+                if(!n) return;
+                n = n.trim();
+                nameCounts[n] = (nameCounts[n] || 0) + 1;
+            };
+            activeList.forEach(row => {
+                countName(row.p1_name);
+                countName(row.p2_name);
+                countName(row.p3_name);
+                countName(row.p4_name);
+            });
+            const duplicateNames = new Set(Object.keys(nameCounts).filter(n => nameCounts[n] > 1));
+
+            // 5. Workbook
+            const wb = XLSX.utils.book_new();
+
+            // 6. Styles
+            const fontCommon = { name: "맑은 고딕", sz: 11 };
+            const fontHeader = { name: "맑은 고딕", sz: 11, bold: true, color: { rgb: "FFFFFF" } };
+            
+            const fillOrange = { fgColor: { rgb: "F8CBAD" } };
+            const fillYellow = { fgColor: { rgb: "FFFF00" } };
+            const fillLightBlue = { fgColor: { rgb: "DDEBF7" } }; 
+            const fillGray = { fgColor: { rgb: "808080" } }; // Header BG
+            const fillNone = { fgColor: { rgb: "FFFFFF" } };
+
+            const borderThin = { style: "thin", color: { rgb: "000000" } };
+
+            // Companion Formatter
+            const formatCompanion = (name, info) => {
+                if (!name) return '';
+                if (info && info.startsWith('가')) return `${name}(가)`;
+                if (info && info.startsWith('비')) return `${name}(비)`;
+                if (info && info.startsWith('무')) return `${name}(무)`;
+                
+                // 정회원('지')인 경우 깔끔하게 처리
+                if (info && info.startsWith('지')) {
+                    const match = info.match(/^지\((.*?)\)$/);
+                    const detail = match ? match[1] : '';
+                    return detail ? `${name}(${detail})` : name;
+                }
+                return info ? `${name}(${info})` : name;
+            };
+
+            // --- Sheet Builder ---
+            const buildSheet = (data, sheetName) => {
+                const wsData = [];
+                // Header
+                wsData.push(['고유번호', '상태', '접수일자', '동호수', '신청자', '동반자1', '동반자2', '동반자3', '연락처']);
+                
+                data.forEach(row => {
+                    const status = row.status === 'active' ? (row.is_updated ? '변경' : '정상') : '취소';
+                    
+                    // Use updated_at if the record is updated (변경) or cancelled
+                    let ts = row.created_at;
+                    if ((row.is_updated || row.status === 'cancelled') && row.updated_at) {
+                        ts = row.updated_at;
+                    }
+                    
+                    const rowDate = new Date(ts);
+                    const kstDate = new Date(rowDate.getTime() + (9 * 60 * 60 * 1000)); 
+                    
+                    wsData.push([
+                        Number(row.queue_number),
+                        status,
+                        kstDate.toISOString().split('T')[0],
+                        row.dong_ho,
+                        row.p1_name,
+                        formatCompanion(row.p2_name, row.p2_info),
+                        formatCompanion(row.p3_name, row.p3_info),
+                        formatCompanion(row.p4_name, row.p4_info),
+                        row.contact
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // Widths
+                ws['!cols'] = [
+                    {wch: 10}, {wch: 8}, {wch: 12}, {wch: 15}, 
+                    {wch: 15}, {wch: 15}, {wch: 15}, {wch: 15}, {wch: 15}
+                ];
+
+                // Apply Styles
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                for (let R = range.s.r; R <= range.e.r; ++R) {
+                    for (let C = range.s.c; C <= range.e.c; ++C) {
+                        const cell_ref = XLSX.utils.encode_cell({c:C, r:R});
+                        if (!ws[cell_ref]) continue;
+                        const cell = ws[cell_ref];
+
+                        let s = {
+                            font: fontCommon,
+                            alignment: { horizontal: "center", vertical: "center" },
+                            border: { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin },
+                            fill: fillNone
+                        };
+
+                        if (R === 0) {
+                            // Header
+                            s.font = fontHeader;
+                            s.fill = fillGray;
+                        } else {
+                            // Data
+                            // 1. ID Column (0) -> Orange
+                            if (C === 0) s.fill = fillOrange;
+
+                            // 2. Name Columns (4, 5, 6, 7)
+                            if (C >= 4 && C <= 7) {
+                                const vStr = String(cell.v);
+                                const pureName = vStr.replace(/\((가|비|무)\)$/, '').replace(/\(.*\)$/, ''); // Generic cleanup
+                                
+                                // Duplicate Check (Yellow) - Only for Active Sheet usually, but apply to both
+                                if (duplicateNames.has(pureName)) {
+                                    s.fill = fillYellow;
+                                } 
+                                // Suffix Check (Light Blue)
+                                else if (/\((가|비|무)\)$/.test(vStr)) {
+                                    s.fill = fillLightBlue;
+                                }
+                            }
+                        }
+                        cell.s = s;
+                    }
+                }
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            };
+
+            // Build Sheets
+            if (activeList.length > 0) buildSheet(activeList, "접수현황");
+            else if (cancelledList.length === 0) alert('접수된 데이터가 없습니다.'); // Both empty
+
+            if (cancelledList.length > 0) buildSheet(cancelledList, "취소현황");
+
+            XLSX.writeFile(wb, `라온_골프배정표_${dateStr}.xlsx`);
+        }
+
+        // --- CSV Export ---
+        function exportToCSV() {
+            if (filteredData.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return;
+            }
+
+            const formatCompanion = (name, info) => {
+                if (!name) return '';
+                if (!info) return name;
+
+                // 정회원('지')인 경우 깔끔하게 처리
+                if (info.startsWith('지')) {
+                    const match = info.match(/^지\((.*?)\)$/);
+                    const detail = match ? match[1] : '';
+                    return detail ? `${name}(${detail})` : name;
+                }
+
+                return `${name}(${info})`;
+            };
+
+            // CSV Header with BOM for Excel UTF-8 compatibility
+            let csvContent = "\uFEFF"; 
+            csvContent += "고유번호,상태,접수일자,동호수,정회원,동반자1,동반자2,동반자3,연락처\n";
+
+            // CSV Rows
+            filteredData.forEach(row => {
+                const status = row.status === 'active' ? (row.is_updated ? '변경' : '정상') : '취소';
+                
+                // 날짜 변환 (KST)
+                const rowDate = new Date(row.created_at);
+                const kstDate = new Date(rowDate.getTime() + (9 * 60 * 60 * 1000)); 
+                const dateStr = kstDate.toISOString().split('T')[0];
+                
+                const c2 = formatCompanion(row.p2_name, row.p2_info);
+                const c3 = formatCompanion(row.p3_name, row.p3_info);
+                const c4 = formatCompanion(row.p4_name, row.p4_info);
+
+                // Escape commas and quotes for CSV standard
+                const escapeCsv = (val) => {
+                    if (!val) return '';
+                    const str = String(val);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                const rowArray = [
+                    row.queue_number,
+                    status,
+                    dateStr,
+                    escapeCsv(row.dong_ho),
+                    escapeCsv(row.p1_name),
+                    escapeCsv(c2),
+                    escapeCsv(c3),
+                    escapeCsv(c4),
+                    escapeCsv(row.contact)
+                ];
+
+                csvContent += rowArray.join(',') + "\n";
+            });
+
+            // Create Download Link
+            const dateFilter = document.getElementById('filter-date').value;
+            const dateStr = dateFilter ? dateFilter.replace(/-/g,'') : new Date().toISOString().slice(0,10).replace(/-/g,'');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `라온_골프배정표_${dateStr}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- Excel Import ---
+        function importExcel() {
+            if (!confirm('엑셀 파일을 불러와서 기존 데이터에 추가하시겠습니까?\n\n※ 주의: 중복된 번호가 있어도 추가로 등록됩니다. 데이터 중복에 유의해주세요.')) {
+                return;
+            }
+            document.getElementById('excel-input').value = ''; // 초기화
+            document.getElementById('excel-input').click();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    // 첫 번째 시트 가져오기
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // JSON으로 변환
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    if (jsonData.length === 0) {
+                        alert('데이터가 없는 엑셀 파일입니다.');
+                        return;
+                    }
+
+                    // 날짜 필터 초기화 (전체 데이터가 보이도록)
+                    document.getElementById('filter-date').value = '';
+                    document.getElementById('filter-status').value = 'all';
+
+                    processExcelData(jsonData);
+
+                } catch (error) {
+                    console.error(error);
+                    alert('엑셀 파일을 읽는 중 오류가 발생했습니다.\n' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function processExcelData(rows) {
+            if (!confirm(`${rows.length}건의 데이터를 서버에 등록하시겠습니까?\n시간이 조금 걸릴 수 있습니다.`)) {
+                return;
+            }
+
+            let successCount = 0;
+            let failCount = 0;
+            
+            // 로딩 표시
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10"><i class="fa-solid fa-spinner fa-spin text-blue-500 text-2xl"></i> 데이터 등록 중... (0/${rows.length})</td></tr>`;
+
+            // Helper: 유연하게 값 찾기 (공백 제거 및 여러 키 시도)
+            const getValue = (row, ...keys) => {
+                const rowKeys = Object.keys(row);
+                for (let key of keys) {
+                    // 1. 정확한 키 매칭
+                    if (row[key] !== undefined) return row[key];
+                    
+                    // 2. 공백 제거 후 매칭 ("동 호 수" -> "동호수")
+                    const cleanKey = key.replace(/\s/g, '');
+                    const foundKey = rowKeys.find(rk => rk.replace(/\s/g, '') === cleanKey);
+                    if (foundKey && row[foundKey] !== undefined) return row[foundKey];
+                }
+                return ''; // 못 찾으면 빈 문자열
+            };
+
+            // Companion parsing helper: "홍길동(가)" -> {name: "홍길동", info: "가"}
+            const parseCompanion = (str) => {
+                if (!str) return { name: '', info: '' };
+                str = String(str).trim();
+                // Check for format "Name(Info)" or "Name (Info)"
+                const match = str.match(/^(.*?)\s*\((.*?)\)\s*$/);
+                if (match) {
+                    return { name: match[1].trim(), info: match[2].trim() };
+                }
+                return { name: str, info: '' };
+            };
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                try {
+                    // 데이터 매핑 (유연하게 찾기)
+                    const dongHo = String(getValue(row, '동호수', '동 호 수', '호수') || '');
+                    const p1Name = String(getValue(row, '정회원', '지정회원', '신청자', '이름', '성명') || '');
+                    
+                    // 필수 값이 없으면 스킵 (단, 헤더 행일 수도 있으니 조용히 에러처리)
+                    if (!dongHo && !p1Name) {
+                        console.warn('Skip empty row:', row);
+                        failCount++;
+                        continue; 
+                    }
+
+                    const c2 = parseCompanion(getValue(row, '동반자1', '동반자 1'));
+                    const c3 = parseCompanion(getValue(row, '동반자2', '동반자 2'));
+                    const c4 = parseCompanion(getValue(row, '동반자3', '동반자 3'));
+                    const contact = String(getValue(row, '연락처', '전화번호', '휴대폰') || '');
+                    const queueNum = getValue(row, '고유번호', '번호', 'No', 'NO');
+                    
+                    let status = 'active';
+                    let is_updated = false;
+                    
+                    const statusStr = String(getValue(row, '상태', '비고') || '').trim();
+                    if (statusStr.includes('취소')) status = 'cancelled';
+                    if (statusStr.includes('변경')) { is_updated = true; }
+
+                    // 날짜 처리
+                    let createdAt = Date.now();
+                    const dateVal = getValue(row, '접수일자', '날짜', '일시');
+                    if (dateVal) {
+                         // 엑셀 날짜가 텍스트(YYYY-MM-DD)인 경우와 날짜 객체인 경우 처리
+                        const d = new Date(dateVal);
+                        if (!isNaN(d.getTime())) createdAt = d.getTime();
+                    }
+
+                    const record = {
+                        queue_number: Number(queueNum) || (i + 1000), 
+                        dong_ho: dongHo,
+                        p1_name: p1Name,
+                        p2_name: c2.name,
+                        p2_info: c2.info,
+                        p3_name: c3.name,
+                        p3_info: c3.info,
+                        p4_name: c4.name,
+                        p4_info: c4.info,
+                        contact: contact,
+                        status: status,
+                        is_updated: is_updated,
+                        created_at: createdAt
+                    };
+
+                    // API 호출
+                    await fetch('tables/raon_queue', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(record)
+                    });
+
+                    successCount++;
+                } catch (err) {
+                    console.error('Row error:', err, row);
+                    failCount++;
+                }
+
+                // 진행률 업데이트 (10건마다)
+                if (i % 10 === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10"><i class="fa-solid fa-spinner fa-spin text-blue-500 text-2xl"></i> 데이터 등록 중... (${i+1}/${rows.length})</td></tr>`;
+                }
+            }
+
+            alert(`작업 완료!\n성공: ${successCount}건\n실패(또는 빈 행): ${failCount}건`);
+            loadData(); // 목록 새로고침
+        }
+
+        // --- Helper: Fixed Time Table ---
+        function getFixedTimeTable() {
+            const times = [];
+            
+            // Helper to add time
+            const add = (h, m) => {
+                const mm = m.toString().padStart(2, '0');
+                const hh = h.toString().padStart(2, '0');
+                const full = `${hh}:${mm}`;
+                
+                let disp = mm;
+                if (m === 0 || m === 30 || (h === 7 && m === 30)) {
+                    disp = `${h}:${mm}`;
+                }
+                
+                times.push({ disp, full });
+            };
+
+            // 1. 07:30 ~ 10:25 (42 teams, 7 teams per 30min)
+            const pattern7 = [0, 4, 8, 12, 16, 20, 25]; 
+            const pattern7_30 = [30, 34, 38, 42, 46, 50, 55];
+            
+            pattern7_30.forEach(m => add(7, m)); 
+            
+            [[8,0], [8,30], [9,0], [9,30], [10,0]].forEach(([h, startM]) => {
+                const pat = startM === 0 ? pattern7 : pattern7_30;
+                pat.forEach(m => add(h, m));
+            });
+
+            // 2. 10:30 ~ 10:55 (6 teams, 5 min interval)
+            [30, 35, 40, 45, 50, 55].forEach(m => add(10, m));
+
+            // 3. 11:00 ~ 12:25 (21 teams, 7 teams per 30min)
+            pattern7.forEach(m => add(11, m));    
+            pattern7_30.forEach(m => add(11, m)); 
+            pattern7.forEach(m => add(12, m));    
+
+            // 4. 12:30 ~ 15:00 (31 teams, 6 teams per 30min)
+            const pattern6 = [0, 5, 10, 15, 20, 25];
+            const pattern6_30 = [30, 35, 40, 45, 50, 55];
+            
+            pattern6_30.forEach(m => add(12, m)); 
+            
+            [[13,0], [13,30], [14,0], [14,30]].forEach(([h, startM]) => {
+                const pat = startM === 0 ? pattern6 : pattern6_30;
+                pat.forEach(m => add(h, m));
+            });
+            
+            add(15, 0); 
+
+            return times;
+        }
+
+        // --- Image Generation ---
+        function openImageModal() {
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('img-date').value = tomorrow.toISOString().split('T')[0];
+
+            // Auto-fill start number (min queue number in current filtered list)
+            const activeData = filteredData.filter(r => r.status !== 'cancelled');
+            if (activeData.length > 0) {
+                const minNum = Math.min(...activeData.map(r => Number(r.queue_number)));
+                document.getElementById('img-start-no').value = minNum;
+            } else {
+                document.getElementById('img-start-no').value = '';
+            }
+
+            document.getElementById('image-modal').classList.remove('hidden');
+        }
+
+        function closeImageModal() {
+            document.getElementById('image-modal').classList.add('hidden');
+        }
+
+        async function generateImages() {
+            // 취소된 항목 제외
+            const targetData = filteredData.filter(r => r.status !== 'cancelled');
+
+            if (targetData.length === 0) {
+                alert('출력할 데이터가 없습니다. (취소된 항목 제외)');
+                return;
+            }
+
+            const dateVal = document.getElementById('img-date').value;
+            if (!dateVal) {
+                alert('날짜를 선택해주세요.');
+                return;
+            }
+
+            const startTimeVal = document.getElementById('img-start-time').value; // "07:30"
+            const limit = parseInt(document.getElementById('img-limit').value) || 100;
+            const startNo = parseInt(document.getElementById('img-start-no').value) || 0;
+
+            const [year, month, day] = dateVal.split('-');
+            const titleDate = `${year}년 ${parseInt(month)}월 ${parseInt(day)}일`;
+            const titleDateCN = `${year}年 ${parseInt(month)}月 ${parseInt(day)}日`;
+
+            // 1. Sort & Filter Data (Cyclic Logic)
+            const allSorted = [...targetData].sort((a, b) => Number(a.queue_number) - Number(b.queue_number));
+            
+            let startIndex = allSorted.findIndex(r => Number(r.queue_number) >= startNo);
+            if (startIndex === -1) startIndex = 0;
+
+            const rotatedList = [
+                ...allSorted.slice(startIndex),
+                ...allSorted.slice(0, startIndex)
+            ];
+
+            // 2. Split Data
+            const players = rotatedList.slice(0, limit);
+            const excluded = rotatedList.slice(limit);
+
+            // ** Find Duplicate Names **
+            const nameCounts = {};
+            const countName = (n) => {
+                if(!n) return;
+                n = n.trim();
+                nameCounts[n] = (nameCounts[n] || 0) + 1;
+            };
+            
+            [...players, ...excluded].forEach(row => {
+                countName(row.p1_name);
+                countName(row.p2_name);
+                countName(row.p3_name);
+                countName(row.p4_name);
+            });
+
+            const duplicateNames = new Set(Object.keys(nameCounts).filter(n => nameCounts[n] > 1));
+
+            // 3. Helper to format time (Fixed Table)
+            const fixedTimes = getFixedTimeTable();
+            const formatTime = (idx) => {
+                if (idx < fixedTimes.length) return fixedTimes[idx].disp;
+                return '';
+            };
+
+            // 4. Helper to combine names with suffix
+            const getNames = (row) => {
+                const formatName = (name, info) => {
+                    if (!name) return '';
+                    if (info && info.startsWith('가')) return `${name}(가)`;
+                    if (info && info.startsWith('비')) return `${name}(비)`;
+                    if (info && info.startsWith('무')) return `${name}(무)`;
+                    return name;
+                };
+
+                let names = [row.p1_name];
+                if(row.p2_name) names.push(formatName(row.p2_name, row.p2_info));
+                if(row.p3_name) names.push(formatName(row.p3_name, row.p3_info));
+                if(row.p4_name) names.push(formatName(row.p4_name, row.p4_info));
+                return names.join(', ');
+            };
+
+            // 5. Helper to chunk data
+            const chunkData = (arr, size) => {
+                const res = [];
+                for(let i=0; i<arr.length; i+=size) res.push(arr.slice(i, i+size));
+                return res;
+            };
+
+            const playerChunks = chunkData(players, 50);
+            const excludedChunks = chunkData(excluded, 50);
+
+            // 6. Render Player List
+            let pStartIndex = 0;
+            for (let i = 0; i < playerChunks.length; i++) {
+                const chunk = playerChunks[i];
+                const suffix = playerChunks.length > 1 ? `_${i+1}` : '';
+                const titleSuffix = playerChunks.length > 1 ? ` (${i+1}/${playerChunks.length})` : '';
+                
+                await renderAndDownload(chunk, 'player', titleDate, titleDateCN, formatTime, getNames, pStartIndex, suffix, titleSuffix);
+                pStartIndex += chunk.length;
+                await new Promise(r => setTimeout(r, 800)); // Delay for browser download
+            }
+
+            // 7. Render Excluded List (if any)
+            if (excludedChunks.length > 0) {
+                let eStartIndex = 0;
+                for (let i = 0; i < excludedChunks.length; i++) {
+                    const chunk = excludedChunks[i];
+                    const suffix = excludedChunks.length > 1 ? `_${i+1}` : '';
+                    const titleSuffix = excludedChunks.length > 1 ? ` (${i+1}/${excludedChunks.length})` : '';
+
+                    await renderAndDownload(chunk, 'excluded', titleDate, titleDateCN, null, getNames, eStartIndex, suffix, titleSuffix);
+                    eStartIndex += chunk.length;
+                    await new Promise(r => setTimeout(r, 800));
+                }
+            }
+            
+            alert('이미지 생성이 완료되었습니다.');
+            closeImageModal();
+        }
+
+        async function renderAndDownload(data, type, dateKO, dateCN, timeFunc, nameFunc, startIndex, fileSuffix, titleSuffix) {
+            const container = document.getElementById('render-container');
+            container.innerHTML = '';
+
+            const isPlayer = type === 'player';
+            const title = isPlayer 
+                ? `${dateKO} 접수 현황${titleSuffix} / ${dateCN} 接收 情况`
+                : `${dateKO} 제외 명단${titleSuffix} / ${dateCN} 除外名单`;
+
+            const borderColor = '#000000'; // Black border
+            const headerBg = '#FFFFFF'; 
+            const colBg = '#FFFFFF'; // White background for index cols
+            const idBg = '#F8CBAD'; // Light Orange for ID cols
+            
+            // Table HTML Builder
+            const buildTable = (rows, startIdx) => {
+                let html = `<table style="width: 100%; border-collapse: collapse; font-size: 24px;">
+                    <thead>
+                        <tr style="height: 60px;">
+                            ${isPlayer ? `<th style="width: 80px; background: ${headerBg}; border: 1px solid ${borderColor}; font-size: 24px; font-weight: bold;">시간<br><span style="font-size:16px">时间</span></th>` : ''}
+                            <th style="width: 80px; background: ${headerBg}; border: 1px solid ${borderColor}; font-size: 24px; font-weight: bold;">순번<br><span style="font-size:16px">依次</span></th>
+                            <th style="width: 110px; background: ${headerBg}; border: 1px solid ${borderColor}; font-size: 24px; font-weight: bold;">고유번호<br><span style="font-size:16px">专有号码</span></th>
+                            <th style="background: ${headerBg}; border: 1px solid ${borderColor}; font-size: 24px; font-weight: bold;">성 명 / 名 称</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                
+                const rowBorderStyle = isPlayer ? `1px solid #cccccc` : `1px dashed #000000`;
+
+                rows.forEach((row, idx) => {
+                    const globalIdx = startIdx + idx;
+                    const timeStr = timeFunc ? timeFunc(globalIdx) : '';
+                    const seq = globalIdx + 1;
+                    const names = nameFunc(row);
+                    
+                    html += `<tr style="height: 55px; border-bottom: ${rowBorderStyle};">
+                        ${isPlayer ? `<td style="background: ${colBg}; text-align: center; border-right: 1px solid ${borderColor}; font-weight: bold;">${timeStr}</td>` : ''}
+                        <td style="background: ${colBg}; text-align: center; border-right: 1px solid ${borderColor};">${seq}</td>
+                        <td style="background: ${idBg}; text-align: center; border-right: 1px solid ${borderColor};">${row.queue_number}</td>
+                        <td style="background: white; text-align: center; padding: 0 10px; min-width: 350px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 24px;">${names}</td>
+                    </tr>`;
+                });
+
+                html += `</tbody></table>`;
+                return html;
+            };
+
+            const tableHtml = buildTable(data, startIndex);
+
+            const footerHtml = (!isPlayer && titleSuffix === '') // Only show footer if it's excluded list and single page? Or just not show it? 
+                ? `<div style="margin-top: 20px; text-align: right; font-size: 30px; font-weight: bold; padding: 10px;">${dateKO} 라운딩 제외</div>`
+                : '';
+
+            const htmlContent = `
+                <div style="width: auto; min-width: 750px; display: inline-block; background: white; padding: 30px; font-family: 'Noto Sans KR', sans-serif;">
+                    <h1 style="text-align: center; font-size: 32px; font-weight: bold; margin-bottom: 30px;">${title}</h1>
+                    
+                    <div style="border: 1px solid ${borderColor}; border-bottom: 2px solid ${borderColor};">
+                        ${tableHtml}
+                    </div>
+                    ${footerHtml}
+                </div>
+            `;
+
+            container.innerHTML = htmlContent;
+            await document.fonts.ready;
+            
+            const canvas = await html2canvas(container.firstElementChild, {
+                scale: 2,
+                backgroundColor: 'white'
+            });
+
+            const link = document.createElement('a');
+            link.download = isPlayer ? `접수현황_${dateKO}${fileSuffix}.png` : `제외명단_${dateKO}${fileSuffix}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+
+
+    </script>
+    <script src="js/excel_logic_final.js"></script>
+    <script src="js/sameday_logic.js"></script>
+    <script src="js/member_logic.js"></script>
+</body>
+</html>

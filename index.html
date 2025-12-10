@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>라온프라이빗타운 골프클럽 - 입주민 전용 접수</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#e8f0fe',  /* Google Blue 50 */
+                            100: '#d2e3fc', /* Google Blue 100 */
+                            500: '#4285f4', /* Google Blue 500 */
+                            600: '#1a73e8', /* Google Blue 600 (Main) */
+                            700: '#1967d2', /* Google Blue 700 */
+                            800: '#185abc', /* Google Blue 800 */
+                            900: '#174ea6', /* Google Blue 900 */
+                        },
+                        google: {
+                            red: '#ea4335',
+                            yellow: '#fbbc04',
+                            green: '#34a853',
+                            gray: '#f1f3f4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Material Design Shadows */
+        .shadow-material { box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15); }
+        .shadow-material-hover { box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15); }
+        
+        /* Google Font Style inputs */
+        .input-google {
+            background-color: #ffffff; /* Changed to white */
+            border: 1px solid #e2e8f0; /* Added border */
+            transition: all 0.2s;
+        }
+        .input-google:focus {
+            background-color: #ffffff;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+        
+        /* Smooth Scroll */
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-white font-sans text-[#202124] text-base md:text-lg">
+
+    <!-- Navigation -->
+    <nav class="bg-white fixed w-full z-50 shadow-md h-16 md:h-20 flex items-center transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="flex justify-between items-center">
+                <div class="flex-shrink-0 flex items-center gap-2 md:gap-3">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-tree text-xl md:text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-xl md:text-2xl tracking-tight text-[#5f6368]">Raon <span class="text-brand-600">Golf</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-brand-600 font-medium text-lg hover:bg-brand-50 px-4 py-2 rounded-full transition">홈</a>
+                    <a href="#status" class="text-[#5f6368] font-medium text-lg hover:text-brand-600 hover:bg-gray-50 px-4 py-2 rounded-full transition">접수 현황</a>
+                    <a href="#reservation" class="text-[#5f6368] font-medium text-lg hover:text-brand-600 hover:bg-gray-50 px-4 py-2 rounded-full transition">골프 접수</a>
+                    <a href="admin.html" class="text-[#5f6368] font-medium text-lg hover:text-brand-600 hover:bg-gray-50 px-4 py-2 rounded-full transition"><i class="fa-solid fa-lock text-sm"></i> 관리자</a>
+                </div>
+                <div>
+                    <span class="bg-green-100 text-green-700 px-4 py-1.5 rounded-full text-sm font-medium border border-green-200">
+                        <i class="fa-solid fa-user-check mr-1"></i> 입주민 전용
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative min-h-[600px] flex items-center justify-center text-center pt-20 pb-32 bg-gray-50">
+        <!-- Background Image with Cleaner Overlay -->
+        <div class="absolute inset-0 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?q=80&w=2070&auto=format&fit=crop" 
+                 class="w-full h-full object-cover opacity-90" 
+                 alt="Raon Golf Course">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-white"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto px-4 mt-6 md:mt-10">
+            <div class="inline-flex items-center gap-2 py-1.5 px-4 bg-white/90 backdrop-blur-sm rounded-full text-brand-700 text-base md:text-lg font-medium mb-6 shadow-sm border border-white/50">
+                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                입주민 전용 9홀 골프장
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 text-white tracking-tight leading-tight drop-shadow-md">
+                라온프라이빗타운<br/>
+                <span class="text-brand-100">골프 접수처</span>
+            </h1>
+            <p class="text-lg md:text-2xl text-white/90 mb-10 font-medium max-w-2xl mx-auto leading-relaxed drop-shadow">
+                편안한 라운딩을 위해 순서대로 접수를 도와드립니다.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#reservation" class="inline-flex items-center justify-center bg-brand-600 hover:bg-brand-700 text-white font-medium py-4 px-8 rounded-full transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg md:text-xl border-0">
+                    <i class="fa-solid fa-pencil mr-2"></i> 접수 하기
+                </a>
+                <a href="#reservation" onclick="switchTab('cancel')" class="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-700 font-medium py-4 px-8 rounded-full transition shadow-md hover:shadow-lg text-lg md:text-xl">
+                    <i class="fa-solid fa-magnifying-glass mr-2"></i> 내 순번 보기
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Status Banner -->
+    <section id="status" class="max-w-5xl mx-auto px-4 -mt-10 md:-mt-16 relative z-20 mb-12 md:mb-20">
+        <div class="bg-white rounded-2xl shadow-material p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 border border-gray-100">
+            <div class="flex-1 text-center md:text-left">
+                <h3 class="text-lg md:text-xl font-bold text-[#202124] mb-2">
+                    <i class="fa-solid fa-clock text-brand-600 mr-2"></i>실시간 접수 현황
+                </h3>
+                <p class="text-base md:text-lg text-[#5f6368]">
+                    지금 접수하시면 <span class="text-brand-600 font-bold">다음 번호</span>로 배정됩니다.
+                </p>
+            </div>
+            <div class="text-center bg-[#f8f9fa] px-8 py-4 md:px-10 md:py-6 rounded-xl w-full md:w-auto">
+                <span class="block text-sm md:text-base text-[#5f6368] font-medium uppercase tracking-wider mb-1">현재 마지막 번호</span>
+                <span id="current-max-number" class="block text-4xl md:text-5xl font-bold text-brand-600 tracking-tight">Loading...</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Application Section -->
+    <section id="reservation" class="py-4 px-4 pb-20">
+        <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-200">
+            
+            <!-- Tab Headers -->
+            <div class="bg-gray-100 rounded-t-2xl border-b border-gray-200 flex">
+                <button onclick="switchTab('register')" id="tab-register" class="flex-1 py-5 text-center font-bold text-sm md:text-lg transition-all rounded-tl-2xl" style="background-color: #ffffff; color: #1a73e8;">
+                    <div class="flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-xl"></i> 
+                        <span>접수 하기</span>
+                    </div>
+                </button>
+                <button onclick="switchTab('cancel')" id="tab-cancel" class="flex-1 py-5 text-center font-bold text-sm md:text-lg transition-all hover:bg-gray-200 rounded-tr-2xl" style="background-color: #f3f4f6; color: #6b7280;">
+                    <div class="flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right text-xl"></i> 
+                        <span>조회/변경/취소</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="bg-white border-x border-b border-gray-200 rounded-b-2xl shadow-sm p-6 md:p-12">
+                
+                <!-- Notification Area -->
+                <div id="notification-area" class="hidden mb-6 p-4 rounded-lg text-base font-medium flex items-center gap-3"></div>
+
+                <!-- Registration Form -->
+                <form id="form-register" class="space-y-8 form-section">
+                    <div class="text-center pb-6">
+                        <h2 class="text-2xl md:text-3xl font-bold text-[#202124] mb-3">골프장 이용 접수</h2>
+                        <p class="text-[#5f6368]">아래 내용을 입력하여 고유번호를 받아주세요.</p>
+                        
+                        <div class="space-y-3 mt-6 text-left">
+                            <!-- 접수 안내 -->
+                            <div class="bg-[#e8f0fe] text-[#1967d2] p-4 rounded-lg text-sm md:text-base leading-relaxed border border-[#d2e3fc]">
+                                <p class="font-bold mb-2 flex items-center"><i class="fa-solid fa-circle-info mr-2"></i>접수 안내</p>
+                                <ul class="list-disc list-inside space-y-1 opacity-90 ml-1">
+                                    <li>총 4명까지 접수 가능 (최소 2명 이상 필수)</li>
+                                    <li>가족이나 비회원은 반드시 정회원 동반</li>
+                                    
+                                    <li>당일등록(5일이상 미사용시 1회 가능) : <span class="font-bold">레저데스크 접수</span></li>
+                                </ul>
+                            </div>
+
+                            <!-- 요금 안내 -->
+                            <div class="bg-gray-50 text-gray-700 p-4 rounded-lg text-sm md:text-base leading-relaxed border border-gray-200">
+                                <p class="font-bold mb-2 flex items-center"><i class="fa-solid fa-coins mr-2 text-yellow-600"></i>요금 안내</p>
+                                <div class="space-y-2 ml-1">
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                                        <span class="font-bold min-w-[50px] text-gray-900">가족</span>
+                                        <span>주중 25,000원 / 주말 35,000원</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                                        <span class="font-bold min-w-[50px] text-gray-900">비회원</span>
+                                        <span>주중 40,000원 / 주말 50,000원</span>
+                                    </div>
+                                    <div class="text-gray-900">
+                                        전동카트 25,000원 / 수동카트 3,000원
+                                    </div>
+                                    <div class="pt-2 mt-2 border-t border-gray-200 text-gray-600">
+                                        <div class="text-sm text-[#5f6368] leading-snug bg-white p-2 rounded">
+                                            ※ 결제는 레저데스크에서 해주시고 결제시 동호수, 비회원또는 가족 이름, 결제할내용, 수량을 말씀해주세요.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unified Player Info Section -->
+                    <div class="space-y-8">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="bg-brand-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                            <h3 class="text-lg md:text-xl font-medium text-[#202124]">참가자 정보 입력 (대표자 포함 4인)</h3>
+                        </div>
+                        
+                        <div class="pl-0 md:pl-4 space-y-6">
+                            <p class="text-sm text-[#5f6368] mb-4 bg-gray-50 p-3 rounded border border-gray-200">
+                                ※ <strong>대표자(1번)</strong>는 반드시 <strong>정회원</strong>이어야 합니다.<br>
+                                ※ 무기명은 <span class="font-bold text-brand-600">'법인명(동호수)'</span>를 입력해 주세요.
+                            </p>
+                            
+                            <!-- Player 1 (Representative) - Fixed as Regular Member -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                <div class="md:col-span-3">
+                                    <label class="block text-xs font-bold text-blue-800 mb-1">구분 (대표)</label>
+                                    <select class="w-full rounded-lg input-google p-3 text-base h-12 bg-white border-blue-200 text-blue-800 font-bold cursor-not-allowed" disabled>
+                                        <option value="지" selected>정회원</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-4">
+                                    <label class="block text-xs font-bold text-blue-800 mb-1">대표자 성함 <span class="text-red-500">*</span></label>
+                                    <input type="text" name="p1_name" required class="w-full rounded-lg input-google p-3 text-base font-medium h-12 border-blue-200 focus:border-blue-500" placeholder="성함을 입력하세요">
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold text-blue-800 mb-1">동호수 (필수) <span class="text-red-500">*</span></label>
+                                    <input type="text" name="dong_ho" required class="w-full rounded-lg input-google p-3 text-base h-12 border-blue-200 focus:border-blue-500" placeholder="예: 111202">
+                                </div>
+                            </div>
+
+                            <!-- Player 2 -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                <div class="md:col-span-3">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">구분 <span class="text-red-500">*</span></label>
+                                    <select id="p2_type" required class="w-full rounded-lg input-google p-3 text-base h-12 bg-white border border-gray-300 focus:border-brand-500" onchange="toggleInfoField(2)">
+                                        <option value="" disabled selected>선택하세요</option>
+                                        <option value="지">정회원</option>
+                                        <option value="가">가족</option>
+                                        <option value="비">비회원</option>
+                                        <option value="무">무기명</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-4">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동반자 1 성함 <span class="text-red-500">*</span></label>
+                                    <input type="text" name="p2_name" required class="w-full rounded-lg input-google p-3 text-base font-medium h-12 focus:border-brand-500" placeholder="이름 입력">
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동호수 또는 해당 내용을 입력해주세요</label>
+                                    <input type="text" id="p2_detail" class="w-full rounded-lg input-google p-3 text-base h-12 disabled:bg-gray-100 disabled:text-gray-400 focus:border-brand-500" placeholder="구분을 먼저 선택하세요" disabled>
+                                </div>
+                            </div>
+
+                            <!-- Player 3 -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                <div class="md:col-span-3">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">구분</label>
+                                    <select id="p3_type" class="w-full rounded-lg input-google p-3 text-base h-12 bg-white border border-gray-300 focus:border-brand-500" onchange="toggleInfoField(3)">
+                                        <option value="" disabled selected>선택하세요</option>
+                                        <option value="지">정회원</option>
+                                        <option value="가">가족</option>
+                                        <option value="비">비회원</option>
+                                        <option value="무">무기명</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-4">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동반자 2 성함</label>
+                                    <input type="text" name="p3_name" class="w-full rounded-lg input-google p-3 text-base font-medium h-12 focus:border-brand-500" placeholder="이름 입력 (선택)">
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동호수 또는 해당 내용을 입력해주세요</label>
+                                    <input type="text" id="p3_detail" class="w-full rounded-lg input-google p-3 text-base h-12 disabled:bg-gray-100 disabled:text-gray-400 focus:border-brand-500" placeholder="구분을 먼저 선택하세요" disabled>
+                                </div>
+                            </div>
+
+                            <!-- Player 4 -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                <div class="md:col-span-3">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">구분</label>
+                                    <select id="p4_type" class="w-full rounded-lg input-google p-3 text-base h-12 bg-white border border-gray-300 focus:border-brand-500" onchange="toggleInfoField(4)">
+                                        <option value="" disabled selected>선택하세요</option>
+                                        <option value="지">정회원</option>
+                                        <option value="가">가족</option>
+                                        <option value="비">비회원</option>
+                                        <option value="무">무기명</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-4">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동반자 3 성함</label>
+                                    <input type="text" name="p4_name" class="w-full rounded-lg input-google p-3 text-base font-medium h-12 focus:border-brand-500" placeholder="이름 입력 (선택)">
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">동호수 또는 해당 내용을 입력해주세요</label>
+                                    <input type="text" id="p4_detail" class="w-full rounded-lg input-google p-3 text-base h-12 disabled:bg-gray-100 disabled:text-gray-400 focus:border-brand-500" placeholder="구분을 먼저 선택하세요" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-gray-200 my-8"></div>
+
+                    <!-- Contact Info -->
+                    <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="bg-brand-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                            <h3 class="text-lg md:text-xl font-medium text-[#202124]">대표 연락처</h3>
+                        </div>
+                        
+                        <div class="w-full md:flex-1">
+                            <input type="tel" name="contact" class="w-full rounded-lg input-google p-4 text-xl font-medium h-14 tracking-widest text-center md:text-left md:max-w-md" placeholder="전화번호 입력">
+                            <p class="mt-2 text-sm text-gray-500">※ 예약 관련 안내 문자를 받으실 번호를 입력해주세요.</p>
+                        </div>
+                    </div>
+                    
+
+
+                    <div class="pt-8 text-center">
+                        <button type="submit" class="bg-brand-600 text-white font-bold py-4 px-12 rounded-full hover:bg-brand-700 transition shadow-md hover:shadow-lg text-lg w-full md:w-auto min-w-[200px]">
+                            접수 완료하기
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Cancel / Change Form -->
+                <div id="form-cancel" class="form-section hidden">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-black text-gray-800 mb-8">접수 조회 및 변경/취소</h2>
+                        
+                        <div class="max-w-2xl mx-auto bg-gray-50 border border-gray-200 rounded-2xl p-6 text-left shadow-sm">
+                            <h3 class="font-bold text-gray-800 text-lg mb-4 flex items-center pb-2 border-b border-gray-200">
+                                <i class="fa-solid fa-circle-info text-brand-600 mr-2"></i>
+                                접수변경 및 취소 안내
+                            </h3>
+                            <ul class="space-y-3 text-gray-700 text-base">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-gray-400 mt-1 mr-3 text-xs"></i>
+                                    <span>먼저 아래에서 고객님의 <strong>접수 내역을 조회</strong>해주세요.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-red-500 mt-1 mr-3 text-xs"></i>
+                                    <span class="font-bold text-red-600">접수 변경 및 취소는 정회원만 가능합니다.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-gray-400 mt-1 mr-3 text-xs"></i>
+                                    <span class="text-gray-600">접수 변경에 어려움이 있으신 분은 <strong>레저데스크</strong>로 문의 바랍니다.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Search -->
+                    <div id="search-step" class="max-w-2xl mx-auto bg-white p-4 md:p-8 rounded-3xl border-2 border-gray-200 shadow-sm">
+                        <div class="space-y-4 md:space-y-6">
+                            <div>
+                                <label class="block text-lg md:text-xl font-black text-gray-700 mb-2 md:mb-3">① 동호수 <span class="text-sm md:text-base font-normal text-gray-500">또는</span> 고유번호</label>
+                                <input type="text" id="search-key" class="w-full rounded-2xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 transition p-4 md:p-5 border-2 text-xl md:text-2xl font-bold h-16 md:h-20" placeholder="예: 111202 또는 317">
+                            </div>
+                             <div>
+                                <label class="block text-lg md:text-xl font-black text-gray-700 mb-2 md:mb-3">② 정회원 성함</label>
+                                <input type="text" id="search-name" class="w-full rounded-2xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 transition p-4 md:p-5 border-2 text-xl md:text-2xl font-bold h-16 md:h-20" placeholder="이름을 입력하세요">
+                            </div>
+                            <button type="button" onclick="findReservation()" class="w-full bg-brand-600 text-white font-black py-4 md:py-6 rounded-2xl hover:bg-brand-700 transition shadow-lg text-xl md:text-2xl mt-4">
+                                <i class="fa-solid fa-magnifying-glass mr-2"></i> 내 접수 찾기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Result & Actions (Hidden initially) -->
+                    <div id="result-step" class="hidden max-w-4xl mx-auto mt-10">
+                        
+                        <!-- Status Header -->
+                        <div class="bg-brand-50 border-2 border-brand-200 rounded-3xl p-4 md:p-8 mb-6 md:mb-8 text-center">
+                            <p class="text-lg md:text-xl text-gray-600 font-bold mb-2">찾은 접수 정보</p>
+                            <h3 class="text-2xl md:text-4xl font-black text-brand-800 mb-2 md:mb-4">
+                                고유번호 : <span id="display-queue-number" class="text-3xl md:text-5xl underline decoration-4 underline-offset-4"></span>
+                            </h3>
+                            <p class="text-base md:text-lg text-gray-500">접수일자: <span id="display-date"></span></p>
+                        </div>
+
+                        <!-- Selection Menu -->
+                        <div id="action-selection" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                            <button type="button" onclick="showUpdateForm()" class="bg-white border-4 border-blue-100 hover:border-blue-500 rounded-3xl p-6 md:p-8 text-center transition group shadow-sm hover:shadow-xl">
+                                <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-600 transition">
+                                    <i class="fa-solid fa-user-group text-2xl md:text-3xl text-blue-600 group-hover:text-white transition"></i>
+                                </div>
+                                <h3 class="text-xl md:text-2xl font-black text-gray-800 mb-2">멤버 변경하기</h3>
+                                <p class="text-sm md:text-base text-gray-500 font-medium">같이 치실 분들을<br>수정합니다.</p>
+                            </button>
+
+                            <button type="button" onclick="showCancelForm()" class="bg-white border-4 border-red-100 hover:border-red-500 rounded-3xl p-6 md:p-8 text-center transition group shadow-sm hover:shadow-xl">
+                                <div class="w-16 h-16 md:w-20 md:h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-red-600 transition">
+                                    <i class="fa-solid fa-trash-can text-2xl md:text-3xl text-red-600 group-hover:text-white transition"></i>
+                                </div>
+                                <h3 class="text-xl md:text-2xl font-black text-gray-800 mb-2">접수 취소하기</h3>
+                                <p class="text-sm md:text-base text-gray-500 font-medium">접수를 완전히<br>삭제합니다.</p>
+                            </button>
+                        </div>
+
+                        <!-- Action A: Cancel (Hidden) -->
+                        <div id="action-cancel" class="hidden bg-red-50 p-4 md:p-8 rounded-3xl border-2 border-red-100 mt-6">
+                            <div class="flex justify-between items-start mb-4 md:mb-6">
+                                <h3 class="text-xl md:text-2xl font-black text-red-800 border-b-2 border-red-200 pb-2">
+                                    <i class="fa-solid fa-trash-can mr-2"></i>접수 취소하기
+                                </h3>
+                                <button onclick="resetResultView()" class="text-gray-500 underline font-bold text-sm md:text-base">뒤로가기</button>
+                            </div>
+                            <p class="text-base md:text-lg text-red-700 font-bold mb-6 leading-relaxed text-center">
+                                정말로 접수를 취소하시겠습니까?<br>
+                                <span class="text-sm md:text-base font-normal text-red-600">삭제된 고유번호는 복구할 수 없습니다.</span>
+                            </p>
+                            <button type="button" onclick="processCancel()" class="w-full bg-red-600 text-white font-black py-4 md:py-6 rounded-2xl hover:bg-red-700 transition shadow-lg text-lg md:text-xl">
+                                네, 접수 취소합니다 (삭제)
+                            </button>
+                        </div>
+
+                        <!-- Action B: Update (Hidden) -->
+                        <div id="action-update" class="hidden bg-white p-4 md:p-8 rounded-3xl border-2 border-gray-200 mt-6 shadow-sm">
+                            <div class="flex justify-between items-start mb-4 md:mb-6">
+                                <h3 class="text-xl md:text-2xl font-black text-gray-800 border-b-2 border-gray-100 pb-2 md:pb-4">
+                                    <i class="fa-solid fa-user-group mr-2"></i>멤버 구성원 변경
+                                </h3>
+                                <button onclick="resetResultView()" class="text-gray-500 underline font-bold text-sm md:text-base">뒤로가기</button>
+                            </div>
+                            
+                            <form id="form-update" class="space-y-6 md:space-y-8">
+                                <input type="hidden" id="update-id">
+                                
+                                <!-- Read Only Info -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 p-4 bg-gray-50 rounded-xl">
+                                    <div>
+                                        <label class="block text-base md:text-lg font-bold text-gray-600 mb-1">정회원 동호수</label>
+                                        <input type="text" id="update-dong-ho" readonly class="w-full bg-gray-200 border-gray-300 rounded-xl p-2 md:p-3 font-bold text-gray-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-base md:text-lg font-bold text-gray-600 mb-1">정회원(대표)</label>
+                                        <input type="text" id="update-p1-name" readonly class="w-full bg-gray-200 border-gray-300 rounded-xl p-2 md:p-3 font-bold text-gray-500">
+                                    </div>
+                                </div>
+
+                                <!-- Editable Members -->
+                                <div>
+                                    <label class="block text-lg md:text-xl font-black text-gray-800 mb-3 md:mb-4">같이 치실 분들 수정</label>
+                                    <div class="space-y-3 md:space-y-4">
+                                        <!-- P2 -->
+                                        <div class="flex flex-col md:flex-row gap-3 md:gap-4">
+                                            <input type="text" id="update-p2-name" class="flex-1 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl font-bold" placeholder="동반자1 성명">
+                                            <input type="text" id="update-p2-info" class="md:w-1/3 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl bg-gray-50" placeholder="가 / 비 / 동호수">
+                                        </div>
+                                        <!-- P3 -->
+                                        <div class="flex flex-col md:flex-row gap-3 md:gap-4">
+                                            <input type="text" id="update-p3-name" class="flex-1 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl font-bold" placeholder="동반자2 성명">
+                                            <input type="text" id="update-p3-info" class="md:w-1/3 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl bg-gray-50" placeholder="가 / 비 / 동호수">
+                                        </div>
+                                        <!-- P4 -->
+                                        <div class="flex flex-col md:flex-row gap-3 md:gap-4">
+                                            <input type="text" id="update-p4-name" class="flex-1 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl font-bold" placeholder="동반자3 성명">
+                                            <input type="text" id="update-p4-info" class="md:w-1/3 rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl bg-gray-50" placeholder="가 / 비 / 동호수">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                     <div>
+                                        <label class="block text-base md:text-lg font-bold text-gray-800 mb-2">연락처</label>
+                                        <input type="tel" id="update-contact" class="w-full rounded-xl border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 p-3 md:p-4 border-2 text-lg md:text-xl font-bold" placeholder="전화번호 입력">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <button type="button" onclick="processUpdate()" class="w-full bg-blue-600 text-white font-black py-3 md:py-4 rounded-xl hover:bg-blue-700 transition shadow-lg text-lg md:text-xl">
+                                            <i class="fa-solid fa-pen-to-square mr-2"></i> 변경 내용 저장하기
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-100 text-[#5f6368] py-10 mt-12 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 text-center md:text-left">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+                <div>
+                    <h4 class="text-lg font-bold mb-2 text-[#202124]">Raon Private Town</h4>
+                    <p class="text-sm leading-relaxed">
+                        제주특별자치도 제주시 한림읍 금능남로 127<br>
+                        입주민 지원센터: 064-123-4567
+                    </p>
+                </div>
+                <div class="text-sm">
+                    © 2024 Raon Private Town.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all scale-100">
+            <div class="mb-4 text-brand-600">
+                <i class="fa-solid fa-circle-check text-6xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-[#202124] mb-2">접수 완료</h2>
+            <p class="text-[#5f6368] mb-6">예약이 성공적으로 접수되었습니다.</p>
+            
+            <div class="bg-gray-50 rounded-xl p-4 mb-8 border border-gray-100">
+                <p class="text-sm text-[#5f6368] font-medium mb-1">고객님의 대기번호</p>
+                <p class="text-5xl font-bold text-brand-600 tracking-tighter" id="modal-queue-number">320</p>
+            </div>
+            
+            <button onclick="closeSuccessModal()" class="w-full bg-brand-600 text-white font-bold py-3 rounded-lg hover:bg-brand-700 transition shadow-sm">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
